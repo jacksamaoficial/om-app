@@ -1,0 +1,82 @@
+{
+  "design_system": {
+    "theme": "dark",
+    "archetype": "7 (Electric & Neon) mixed with Custom Brand Assets",
+    "philosophy": "Recreate the engaging, interactive 'Instagram question box' experience for an internal company survey. The public interface must be highly immersive, visual, and strictly adhere to the provided OM branding (dark navy/purple with neon arcs). The admin panel should be a functional, high-contrast dark mode dashboard.",
+    "colors": {
+      "background_fallback": "#130826",
+      "surface_glass": "rgba(255, 255, 255, 0.05)",
+      "card_bg": "#FFFFFF",
+      "card_text": "#111827",
+      "input_bg": "#F3F4F6",
+      "input_text": "#1F2937",
+      "input_placeholder": "#9CA3AF",
+      "primary_magenta": "#D946EF",
+      "primary_blue": "#3B82F6",
+      "admin_bg": "#090414",
+      "admin_surface": "#160B2B"
+    },
+    "typography": {
+      "heading_font": "'Anton', sans-serif",
+      "body_font": "'Outfit', sans-serif",
+      "banned_fonts": ["Inter", "Roboto", "Open Sans", "Lato", "Syne"]
+    },
+    "spacing_and_layout": {
+      "public_view": "Flex column, center-aligned, min-h-screen, p-6. Must use the provided background image covering the viewport.",
+      "card_style": "White background, rounded-[2rem] (mimicking Instagram sticker), soft shadow-2xl. Internal padding p-8.",
+      "admin_view": "Standard dashboard layout, dense data table. Dark mode surface."
+    },
+    "media_urls": {
+      "background_image": "https://customer-assets.emergentagent.com/job_e7662567-9063-4090-b1f6-c41dc7ed69b9/artifacts/j8uk7ww6_Background.png",
+      "logo_om_svg": "https://customer-assets.emergentagent.com/job_e7662567-9063-4090-b1f6-c41dc7ed69b9/artifacts/nqurz8ej_OM.svg",
+      "logo_om_white_svg": "https://customer-assets.emergentagent.com/job_e7662567-9063-4090-b1f6-c41dc7ed69b9/artifacts/q9rwj8q1_OM-One-Line-White.svg",
+      "main_design_reference": "https://customer-assets.emergentagent.com/job_e7662567-9063-4090-b1f6-c41dc7ed69b9/artifacts/u7qaozq0_Caja%20de%20Preguntas%20Interactiva%20OM.png"
+    },
+    "components": {
+      "public_question_box": {
+        "description": "White card container mimicking Instagram's question widget.",
+        "styles": "bg-white text-gray-900 rounded-[2rem] w-full max-w-md mx-auto p-6 md:p-8 shadow-2xl flex flex-col items-center",
+        "elements": {
+          "question_text": "text-xl md:text-2xl font-bold text-center mb-6 leading-snug",
+          "input_fields": "bg-gray-100 border-none rounded-xl w-full p-4 mb-4 text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500",
+          "submit_button": "w-full bg-gradient-to-r from-blue-600 to-fuchsia-600 text-white font-bold py-4 rounded-xl hover:opacity-90 transition-opacity uppercase tracking-wider mt-2"
+        }
+      },
+      "admin_dashboard": {
+        "description": "Dark mode dashboard for viewing/exporting survey responses.",
+        "styles": "bg-[#090414] text-white min-h-screen p-6 md:p-12",
+        "elements": {
+          "header": "flex justify-between items-center mb-8 border-b border-white/10 pb-6",
+          "table_container": "bg-[#160B2B] border border-white/10 rounded-2xl overflow-hidden",
+          "export_button": "bg-white text-black px-6 py-2 rounded-lg font-semibold hover:bg-gray-200 transition-colors flex items-center gap-2"
+        }
+      }
+    },
+    "testing_attributes": {
+      "required": true,
+      "rules": "All interactive/key elements MUST use data-testid attributes (kebab-case).",
+      "examples": [
+        "data-testid='public-question-text'",
+        "data-testid='input-name'",
+        "data-testid='input-department'",
+        "data-testid='input-answer'",
+        "data-testid='submit-answer-button'",
+        "data-testid='admin-login-button'",
+        "data-testid='export-csv-button'",
+        "data-testid='responses-table'"
+      ]
+    },
+    "instructions_to_main_agent": [
+      "1. Install and use 'lucide-react' for icons.",
+      "2. Import Google Fonts: 'Anton' (for the ¡CHARLEMOS! heading) and 'Outfit' (for general UI).",
+      "3. The Public view (`/`) MUST have a full viewport background using `media_urls.background_image` (bg-cover, bg-center).",
+      "4. The Public view hierarchy: Top OM Logo -> ¡CHARLEMOS! Heading (Anton font, text-white, textured/bold) -> White Question Box Card -> Bottom OM White Logo.",
+      "5. The white question card must display one of the random questions provided in the problem statement.",
+      "6. The form needs fields for Name, Department, and Answer (textarea).",
+      "7. Create an Admin Login page (`/admin/login`).",
+      "8. Create an Admin Dashboard (`/admin/dashboard`) showing all responses in a Shadcn UI Table.",
+      "9. Implement the backend (FastAPI) to handle random question fetching, saving responses, and exporting responses to CSV.",
+      "10. Ensure dark mode styles are strictly applied to the admin panel."
+    ]
+  }
+}
