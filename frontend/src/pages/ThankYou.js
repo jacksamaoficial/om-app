@@ -10,40 +10,48 @@ export default function ThankYou() {
   return (
     <div
       data-testid="thank-you-page"
-      className="min-h-screen flex flex-col items-center justify-center px-4 py-8"
-      style={{
-        backgroundImage: `url(${BG_IMAGE})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-      }}
+      className="min-h-screen flex items-center justify-center bg-white px-4 py-6"
     >
-      <div className="bg-white rounded-[2rem] p-8 md:p-12 shadow-2xl max-w-md w-full text-center animate-slide-up">
-        <div className="flex justify-center mb-6">
-          <div className="bg-green-100 rounded-full p-4">
-            <CheckCircle className="w-12 h-12 text-green-600" />
+      {/* Instagram Story Container 9:16 */}
+      <div
+        className="relative flex flex-col items-center justify-center overflow-hidden rounded-2xl shadow-2xl"
+        style={{
+          backgroundImage: `url(${BG_IMAGE})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          width: "min(100%, 420px)",
+          aspectRatio: "9 / 16",
+          padding: "2rem 1.5rem",
+        }}
+      >
+        <div className="bg-white rounded-[2rem] p-8 shadow-2xl w-full text-center animate-slide-up">
+          <div className="flex justify-center mb-6">
+            <div className="bg-green-100 rounded-full p-4">
+              <CheckCircle className="w-12 h-12 text-green-600" />
+            </div>
           </div>
+          <h2
+            data-testid="thank-you-heading"
+            className="text-2xl md:text-3xl font-bold text-gray-900 mb-3"
+            style={{ fontFamily: "'Anton', sans-serif" }}
+          >
+            ¡GRACIAS!
+          </h2>
+          <p className="text-gray-600 mb-8 text-sm leading-relaxed">
+            Tu respuesta ha sido registrada exitosamente. Agradecemos tu participacion.
+          </p>
+          <button
+            data-testid="submit-another-button"
+            onClick={() => navigate("/")}
+            className="w-full bg-gradient-to-r from-blue-600 to-fuchsia-600 text-white font-bold py-3 rounded-xl hover:opacity-90 transition-all uppercase tracking-wider text-sm"
+          >
+            Responder otra pregunta
+          </button>
         </div>
-        <h2
-          data-testid="thank-you-heading"
-          className="text-2xl md:text-3xl font-bold text-gray-900 mb-3"
-          style={{ fontFamily: "'Anton', sans-serif" }}
-        >
-          ¡GRACIAS!
-        </h2>
-        <p className="text-gray-600 mb-8 text-base leading-relaxed">
-          Tu respuesta ha sido registrada exitosamente. Agradecemos tu participacion.
-        </p>
-        <button
-          data-testid="submit-another-button"
-          onClick={() => navigate("/")}
-          className="w-full bg-gradient-to-r from-blue-600 to-fuchsia-600 text-white font-bold py-4 rounded-xl hover:opacity-90 transition-all uppercase tracking-wider"
-        >
-          Responder otra pregunta
-        </button>
-      </div>
 
-      <div className="mt-8">
-        <img src={OM_WHITE} alt="Omnicom Media" className="h-6 opacity-80" />
+        <div className="mt-6">
+          <img src={OM_WHITE} alt="Omnicom Media" className="h-5 opacity-80" />
+        </div>
       </div>
     </div>
   );
