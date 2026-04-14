@@ -1,88 +1,255 @@
-from fastapi import FastAPI, APIRouter
 from dotenv import load_dotenv
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).parent
+load_dotenv(ROOT_DIR / '.env')
+
+from fastapi import FastAPI, APIRouter, Request, HTTPException, Response
+from fastapi.responses import StreamingResponse
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
-from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
-import uuid
-from datetime import datetime, timezone
-
-
-ROOT_DIR = Path(__file__).parent
-load_dotenv(ROOT_DIR / '.env')
+import random
+import io
+import csv
+from pydantic import BaseModel, ConfigDict
+from typing import List, Optional
+from datetime import datetime, timezone, timedelta
+import bcrypt
+import jwt
 
 # MongoDB connection
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
 app = FastAPI()
-
-# Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+# JWT Config
+JWT_ALGORITHM = "HS256"
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
+def get_jwt_secret():
+    return os.environ["JWT_SECRET"]
+
+def hash_password(password: str) -> str:
+    salt = bcrypt.gensalt()
+    hashed = bcrypt.hashpw(password.encode("utf-8"), salt)
+    return hashed.decode("utf-8")
+
+def verify_password(plain_password: str, hashed_password: str) -> bool:
+    return bcrypt.checkpw(plain_password.encode("utf-8"), hashed_password.encode("utf-8"))
+
+def create_access_token(user_id: str, email: str) -> str:
+    payload = {
+        "sub": user_id,
+        "email": email,
+        "exp": datetime.now(timezone.utc) + timedelta(hours=24),
+        "type": "access"
+    }
+    return jwt.encode(payload, get_jwt_secret(), algorithm=JWT_ALGORITHM)
+
+# Questions
+QUESTIONS = [
+    "¿Cual ha sido ese momento 'eureka' donde un dato les salvo la vida o transformo por completo su semana?",
+    "Queremos saber ¿como pasaron del caos a la claridad gracias a la data? ¡Cuenten su historia aqui abajo!",
+    "¿Quien tiene una historia de como la data les quito un peso de encima o mejoro su flujo de trabajo radicalmente? No importa si es un cambio pequeno o una automatizacion gigante. ¡Cuentenos esos casos de exito!",
+    "¡Atencion, equipo! Queremos aprender del poder de nuestras herramientas. ¿Como pasaste de 'no tengo idea' a 'todo bajo control' usando nuestras metricas/data de referencia?"
+]
+
+# Models
+class ResponseCreate(BaseModel):
+    name: str
+    department: str
+    answer: str
+    question_text: str
+
+class SurveyResponse(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    name: str
+    department: str
+    answer: str
+    question_text: str
+    created_at: str
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+# Auth helper
+async def get_current_admin(request: Request) -> dict:
+    token = request.cookies.get("access_token")
+    if not token:
+        auth_header = request.headers.get("Authorization", "")
+        if auth_header.startswith("Bearer "):
+            token = auth_header[7:]
+    if not token:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    try:
+        payload = jwt.decode(token, get_jwt_secret(), algorithms=[JWT_ALGORITHM])
+        if payload.get("type") != "access":
+            raise HTTPException(status_code=401, detail="Invalid token type")
+        from bson import ObjectId
+        user = await db.users.find_one({"_id": ObjectId(payload["sub"])})
+        if not user:
+            raise HTTPException(status_code=401, detail="User not found")
+        user["_id"] = str(user["_id"])
+        user.pop("password_hash", None)
+        return user
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token expired")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Invalid token")
+
+# Public endpoints
+@api_router.get("/questions/random")
+async def get_random_question():
+    question = random.choice(QUESTIONS)
+    return {"question": question}
+
+@api_router.post("/responses")
+async def create_response(data: ResponseCreate):
+    doc = {
+        "name": data.name,
+        "department": data.department,
+        "answer": data.answer,
+        "question_text": data.question_text,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    result = await db.responses.insert_one(doc)
+    return {"success": True, "id": str(result.inserted_id)}
+
+# Auth endpoints
+@api_router.post("/auth/login")
+async def login(data: LoginRequest, response: Response):
+    email = data.email.lower().strip()
+    user = await db.users.find_one({"email": email})
+    if not user or not verify_password(data.password, user["password_hash"]):
+        raise HTTPException(status_code=401, detail="Credenciales invalidas")
     
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-
-class StatusCheckCreate(BaseModel):
-    client_name: str
-
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
-
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
+    user_id = str(user["_id"])
+    access_token = create_access_token(user_id, email)
     
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+    response.set_cookie(
+        key="access_token", value=access_token,
+        httponly=True, secure=False, samesite="lax",
+        max_age=86400, path="/"
+    )
+    return {
+        "id": user_id,
+        "email": user["email"],
+        "name": user.get("name", "Admin"),
+        "role": user.get("role", "admin"),
+        "token": access_token
+    }
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
+@api_router.get("/auth/me")
+async def get_me(request: Request):
+    user = await get_current_admin(request)
+    return {"id": user["_id"], "email": user["email"], "name": user.get("name", "Admin"), "role": user.get("role", "admin")}
 
-# Include the router in the main app
+@api_router.post("/auth/logout")
+async def logout(response: Response):
+    response.delete_cookie("access_token", path="/")
+    return {"success": True}
+
+# Admin endpoints
+@api_router.get("/admin/responses")
+async def get_responses(request: Request):
+    await get_current_admin(request)
+    responses = await db.responses.find({}, {"_id": 0}).sort("created_at", -1).to_list(10000)
+    return {"responses": responses}
+
+@api_router.get("/admin/export/csv")
+async def export_csv(request: Request):
+    await get_current_admin(request)
+    responses = await db.responses.find({}, {"_id": 0}).sort("created_at", -1).to_list(10000)
+    
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(["Nombre", "Departamento", "Pregunta", "Respuesta", "Fecha"])
+    for r in responses:
+        writer.writerow([r.get("name", ""), r.get("department", ""), r.get("question_text", ""), r.get("answer", ""), r.get("created_at", "")])
+    
+    output.seek(0)
+    return StreamingResponse(
+        io.BytesIO(output.getvalue().encode("utf-8-sig")),
+        media_type="text/csv",
+        headers={"Content-Disposition": "attachment; filename=respuestas_encuesta.csv"}
+    )
+
+@api_router.get("/admin/export/excel")
+async def export_excel(request: Request):
+    await get_current_admin(request)
+    responses = await db.responses.find({}, {"_id": 0}).sort("created_at", -1).to_list(10000)
+    
+    import openpyxl
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Respuestas"
+    ws.append(["Nombre", "Departamento", "Pregunta", "Respuesta", "Fecha"])
+    for r in responses:
+        ws.append([r.get("name", ""), r.get("department", ""), r.get("question_text", ""), r.get("answer", ""), r.get("created_at", "")])
+    
+    output = io.BytesIO()
+    wb.save(output)
+    output.seek(0)
+    return StreamingResponse(
+        output,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": "attachment; filename=respuestas_encuesta.xlsx"}
+    )
+
+@api_router.get("/admin/stats")
+async def get_stats(request: Request):
+    await get_current_admin(request)
+    total = await db.responses.count_documents({})
+    departments = await db.responses.distinct("department")
+    return {"total_responses": total, "departments": departments, "total_departments": len(departments)}
+
+# Include router
 app.include_router(api_router)
 
+# CORS
 app.add_middleware(
     CORSMiddleware,
+    allow_origins=[os.environ.get("FRONTEND_URL", "http://localhost:3000")],
     allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
+# Logging
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
+
+# Startup: seed admin
+@app.on_event("startup")
+async def startup():
+    admin_email = os.environ.get("ADMIN_EMAIL", "admin@omnicom.com").lower()
+    admin_password = os.environ.get("ADMIN_PASSWORD", "admin123")
+    existing = await db.users.find_one({"email": admin_email})
+    if existing is None:
+        hashed = hash_password(admin_password)
+        await db.users.insert_one({
+            "email": admin_email,
+            "password_hash": hashed,
+            "name": "Admin",
+            "role": "admin",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        })
+        logger.info(f"Admin user seeded: {admin_email}")
+    elif not verify_password(admin_password, existing["password_hash"]):
+        await db.users.update_one(
+            {"email": admin_email},
+            {"$set": {"password_hash": hash_password(admin_password)}}
+        )
+        logger.info(f"Admin password updated: {admin_email}")
+    
+    await db.users.create_index("email", unique=True)
+    await db.responses.create_index("created_at")
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
