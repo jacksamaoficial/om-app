@@ -53,13 +53,13 @@ export default function AdminDashboard() {
       setStats(statsData.data);
     } catch (e) {
       if (e.response?.status === 401) {
-        toast.error("Sesion expirada");
+        toast.error("Sesión expirada.");
         localStorage.removeItem("admin_token");
         localStorage.removeItem("admin_user");
         navigate("/admin/login");
         return;
       }
-      toast.error("Error al cargar datos");
+      toast.error("Error al cargar datos.");
     } finally {
       setLoading(false);
     }
@@ -91,7 +91,7 @@ export default function AdminDashboard() {
       window.URL.revokeObjectURL(url);
       toast.success(`Archivo ${format.toUpperCase()} descargado`);
     } catch {
-      toast.error("Error al exportar");
+      toast.error("Error al exportar.");
     }
   };
 
@@ -170,7 +170,7 @@ export default function AdminDashboard() {
               data-testid="logout-button"
               onClick={handleLogout}
               className="text-gray-400 hover:text-red-400 transition-colors p-2 rounded-lg hover:bg-white/5"
-              title="Cerrar sesion"
+              title="Cerrar sesión"
             >
               <LogOut className="w-4 h-4" />
             </button>
@@ -232,8 +232,8 @@ export default function AdminDashboard() {
           ) : filtered.length === 0 ? (
             <div className="text-center py-20 text-gray-400">
               <MessageSquare className="w-12 h-12 mx-auto mb-4 opacity-40" />
-              <p className="text-lg">No hay respuestas aun</p>
-              <p className="text-sm mt-1">Las respuestas apareceran aqui cuando los empleados respondan</p>
+              <p className="text-lg">No hay respuestas aún.</p>
+              <p className="text-sm mt-1">Las respuestas aparecerán aquí cuando los empleados respondan.</p>
             </div>
           ) : (
             <Table>

@@ -24,33 +24,33 @@ export default function ThankYou() {
           padding: "2rem 1.5rem",
         }}
       >
-        <div className="bg-white rounded-[2rem] p-8 shadow-2xl w-full text-center animate-slide-up">
-          <div className="flex justify-center mb-6">
-            <div className="bg-green-100 rounded-full p-4">
-              <CheckCircle className="w-12 h-12 text-green-600" />
+        <div className="bg-white rounded-[1.5rem] px-5 pt-5 pb-4 shadow-2xl w-[85%] text-center animate-slide-up">
+          <div className="flex justify-center mb-4">
+            <div className="bg-green-100 rounded-full p-3">
+              <CheckCircle className="w-8 h-8 text-green-600" />
             </div>
           </div>
           <h2
             data-testid="thank-you-heading"
-            className="text-2xl md:text-3xl font-bold text-gray-900 mb-3"
+            className="text-xl font-bold text-gray-900 mb-2"
             style={{ fontFamily: "'Anton', sans-serif" }}
           >
             ¡GRACIAS!
           </h2>
-          <p className="text-gray-600 mb-8 text-sm leading-relaxed">
-            Tu respuesta ha sido registrada exitosamente. Agradecemos tu participacion.
+          <p className="text-gray-600 mb-5 text-xs leading-relaxed">
+            Tu respuesta ha sido registrada exitosamente. Agradecemos tu participación.
           </p>
           <button
             data-testid="submit-another-button"
             onClick={() => navigate("/")}
-            className="w-full bg-gradient-to-r from-blue-600 to-fuchsia-600 text-white font-bold py-3 rounded-xl hover:opacity-90 transition-all uppercase tracking-wider text-sm"
+            className="w-full bg-gradient-to-r from-blue-600 to-fuchsia-600 text-white font-semibold py-2.5 rounded-lg hover:opacity-90 transition-all uppercase tracking-wider text-xs"
           >
             Responder otra pregunta
           </button>
         </div>
 
         <div className="mt-6">
-          <img src={OM_WHITE} alt="Omnicom Media" className="h-5 opacity-80" />
+          <img src={OM_WHITE} alt="Omnicom Media" className="h-4 opacity-80" />
         </div>
       </div>
     </div>

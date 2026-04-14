@@ -30,11 +30,11 @@ export default function AdminLogin() {
       );
       localStorage.setItem("admin_token", data.token);
       localStorage.setItem("admin_user", JSON.stringify(data));
-      toast.success("Bienvenido al panel de administracion");
+      toast.success("Bienvenido al panel de administración.");
       navigate("/admin/dashboard");
     } catch (e) {
       const detail = e.response?.data?.detail;
-      const msg = typeof detail === "string" ? detail : "Error al iniciar sesion";
+      const msg = typeof detail === "string" ? detail : "Error al iniciar sesión.";
       toast.error(msg);
     } finally {
       setLoading(false);
@@ -108,13 +108,13 @@ export default function AdminLogin() {
             {loading ? (
               <Loader2 className="w-5 h-5 animate-spin" />
             ) : (
-              "Iniciar Sesion"
+              "Iniciar Sesión"
             )}
           </button>
         </form>
 
         <p className="text-gray-600 text-xs text-center mt-6">
-          Omnicom Media - Panel de Administracion
+          Omnicom Media - Panel de Administración
         </p>
       </div>
     </div>

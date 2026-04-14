@@ -52,10 +52,10 @@ def create_access_token(user_id: str, email: str) -> str:
 
 # Questions
 QUESTIONS = [
-    "¿Cual ha sido ese momento 'eureka' donde un dato les salvo la vida o transformo por completo su semana?",
-    "Queremos saber ¿como pasaron del caos a la claridad gracias a la data? ¡Cuenten su historia aqui abajo!",
-    "¿Quien tiene una historia de como la data les quito un peso de encima o mejoro su flujo de trabajo radicalmente? No importa si es un cambio pequeno o una automatizacion gigante. ¡Cuentenos esos casos de exito!",
-    "¡Atencion, equipo! Queremos aprender del poder de nuestras herramientas. ¿Como pasaste de 'no tengo idea' a 'todo bajo control' usando nuestras metricas/data de referencia?"
+    "¿Cuál ha sido ese momento 'eureka' donde un dato les salvó la vida o transformó por completo su semana?",
+    "Queremos saber ¿cómo pasaron del caos a la claridad gracias a la data? ¡Cuenten su historia aquí abajo!",
+    "¿Quién tiene una historia de cómo la data les quitó un peso de encima o mejoró su flujo de trabajo radicalmente? No importa si es un cambio pequeño o una automatización gigante. ¡Cuéntenos esos casos de éxito!",
+    "¡Atención, equipo! Queremos aprender del poder de nuestras herramientas. ¿Cómo pasaste de 'no tengo idea' a 'todo bajo control' usando nuestras métricas/data de referencia?"
 ]
 
 # Models
@@ -127,7 +127,7 @@ async def login(data: LoginRequest, response: Response):
     email = data.email.lower().strip()
     user = await db.users.find_one({"email": email})
     if not user or not verify_password(data.password, user["password_hash"]):
-        raise HTTPException(status_code=401, detail="Credenciales invalidas")
+        raise HTTPException(status_code=401, detail="Credenciales inválidas")
     
     user_id = str(user["_id"])
     access_token = create_access_token(user_id, email)

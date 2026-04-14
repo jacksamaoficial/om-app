@@ -28,7 +28,7 @@ export default function PublicQuestion() {
       const { data } = await axios.get(`${API}/questions/random`);
       setQuestion(data.question);
     } catch (e) {
-      toast.error("Error al cargar la pregunta");
+      toast.error("Error al cargar la pregunta.");
     } finally {
       setFetchingQ(false);
     }
@@ -37,7 +37,7 @@ export default function PublicQuestion() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!name.trim() || !department.trim() || !answer.trim()) {
-      toast.error("Por favor completa todos los campos");
+      toast.error("Por favor, completa todos los campos.");
       return;
     }
     setLoading(true);
