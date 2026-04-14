@@ -124,7 +124,7 @@ export default function PublicQuestion() {
               <input
                 data-testid="input-department"
                 type="text"
-                placeholder="Tu departamento..."
+                placeholder="Tu disciplina..."
                 value={department}
                 onChange={(e) => setDepartment(e.target.value)}
                 className="w-full bg-gray-100 border-none rounded-lg p-2.5 mb-2 text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none text-xs transition-all"
