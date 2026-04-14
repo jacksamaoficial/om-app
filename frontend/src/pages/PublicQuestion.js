@@ -75,9 +75,9 @@ export default function PublicQuestion() {
         }}
       >
         {/* Heading */}
-        <div className="flex flex-col items-center z-10 animate-fade-in pt-4">
+        <div className="flex flex-col items-center z-10 animate-fade-in pt-2">
           <h1
-            className="font-heading text-white text-5xl sm:text-6xl tracking-tight text-center drop-shadow-2xl"
+            className="font-heading text-white text-4xl tracking-tight text-center drop-shadow-2xl"
             style={{ textShadow: "0 4px 24px rgba(0,0,0,0.5)" }}
             data-testid="charlemos-heading"
           >
@@ -86,25 +86,25 @@ export default function PublicQuestion() {
         </div>
 
         {/* Question Card */}
-        <div className="w-full z-10 animate-slide-up" style={{ animationDelay: "0.2s" }}>
+        <div className="w-[85%] z-10 animate-slide-up" style={{ animationDelay: "0.2s" }}>
           <form onSubmit={handleSubmit}>
-            <div className="bg-white rounded-[2rem] p-5 shadow-2xl">
+            <div className="bg-white rounded-[1.5rem] px-5 pt-5 pb-4 shadow-2xl">
               {/* OM badge */}
-              <div className="flex justify-center -mt-10 mb-3">
-                <div className="bg-white rounded-full p-2 shadow-lg">
-                  <img src={OM_LOGO} alt="OM" className="w-7 h-7" />
+              <div className="flex justify-center -mt-9 mb-2">
+                <div className="bg-white rounded-full p-1.5 shadow-lg">
+                  <img src={OM_LOGO} alt="OM" className="w-6 h-6" />
                 </div>
               </div>
 
               {/* Question text */}
               {fetchingQ ? (
-                <div className="flex justify-center py-3">
-                  <Loader2 className="w-5 h-5 animate-spin text-gray-400" />
+                <div className="flex justify-center py-2">
+                  <Loader2 className="w-4 h-4 animate-spin text-gray-400" />
                 </div>
               ) : (
                 <p
                   data-testid="public-question-text"
-                  className="text-gray-900 text-base font-bold text-center leading-snug mb-4"
+                  className="text-gray-900 text-sm font-bold text-center leading-snug mb-3"
                 >
                   {question}
                 </p>
@@ -117,7 +117,7 @@ export default function PublicQuestion() {
                 placeholder="Tu nombre..."
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full bg-gray-100 border-none rounded-xl p-3 mb-2.5 text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm transition-all"
+                className="w-full bg-gray-100 border-none rounded-lg p-2.5 mb-2 text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none text-xs transition-all"
               />
 
               {/* Department Input */}
@@ -127,7 +127,7 @@ export default function PublicQuestion() {
                 placeholder="Tu departamento..."
                 value={department}
                 onChange={(e) => setDepartment(e.target.value)}
-                className="w-full bg-gray-100 border-none rounded-xl p-3 mb-2.5 text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm transition-all"
+                className="w-full bg-gray-100 border-none rounded-lg p-2.5 mb-2 text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none text-xs transition-all"
               />
 
               {/* Answer Textarea */}
@@ -137,7 +137,7 @@ export default function PublicQuestion() {
                 value={answer}
                 onChange={(e) => setAnswer(e.target.value)}
                 rows={2}
-                className="w-full bg-gray-100 border-none rounded-xl p-3 mb-3 text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm resize-none transition-all"
+                className="w-full bg-gray-100 border-none rounded-lg p-2.5 mb-2.5 text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none text-xs resize-none transition-all"
               />
 
               {/* Submit Button */}
@@ -145,13 +145,13 @@ export default function PublicQuestion() {
                 data-testid="submit-answer-button"
                 type="submit"
                 disabled={loading}
-                className="w-full bg-gradient-to-r from-blue-600 to-fuchsia-600 text-white font-bold py-3 rounded-xl hover:opacity-90 transition-all uppercase tracking-wider flex items-center justify-center gap-2 disabled:opacity-50 text-sm"
+                className="w-full bg-gradient-to-r from-blue-600 to-fuchsia-600 text-white font-semibold py-2.5 rounded-lg hover:opacity-90 transition-all uppercase tracking-wider flex items-center justify-center gap-2 disabled:opacity-50 text-xs"
               >
                 {loading ? (
-                  <Loader2 className="w-5 h-5 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (
                   <>
-                    <Send className="w-4 h-4" />
+                    <Send className="w-3.5 h-3.5" />
                     Enviar
                   </>
                 )}
@@ -161,11 +161,11 @@ export default function PublicQuestion() {
         </div>
 
         {/* Bottom OM White Logo */}
-        <div className="z-10 animate-fade-in pb-2" style={{ animationDelay: "0.4s" }}>
+        <div className="z-10 animate-fade-in pb-1" style={{ animationDelay: "0.4s" }}>
           <img
             src={OM_WHITE}
             alt="Omnicom Media"
-            className="h-5 opacity-80"
+            className="h-4 opacity-80"
             data-testid="om-logo-bottom"
           />
         </div>
