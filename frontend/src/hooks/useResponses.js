@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import axios from "axios";
 import { toast } from "sonner";
 
@@ -9,6 +9,8 @@ export function useResponses(onUnauthorized) {
   const [responses, setResponses] = useState([]);
   const [stats, setStats] = useState({ total_responses: 0, departments: [], total_departments: 0 });
   const [loading, setLoading] = useState(true);
+  const onUnauthorizedRef = useRef(onUnauthorized);
+  onUnauthorizedRef.current = onUnauthorized;
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -22,14 +24,14 @@ export function useResponses(onUnauthorized) {
     } catch (e) {
       if (e.response?.status === HTTP_UNAUTHORIZED) {
         toast.error("Sesión expirada.");
-        onUnauthorized?.();
+        onUnauthorizedRef.current?.();
         return;
       }
       toast.error("Error al cargar datos.");
     } finally {
       setLoading(false);
     }
-  }, [onUnauthorized]);
+  }, []);
 
   const handleExport = useCallback(async (format) => {
     try {
